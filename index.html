@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquivo Instável – Ato #2 – Sobrecarga Compulsiva</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: black;
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+        }
+        
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        
+        #about-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #0f0;
+            border: 2px solid #0f0;
+            border-radius: 50%;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            font-weight: bold;
+            z-index: 1000;
+            transition: all 0.3s;
+            animation: subtleGlitch 3s infinite;
+        }
+        
+        @keyframes subtleGlitch {
+            0%, 100% { 
+                transform: translate(0);
+                filter: brightness(1);
+            }
+            92% { 
+                transform: translate(0);
+                filter: brightness(1);
+            }
+            93% { 
+                transform: translate(-1px, 0);
+                filter: brightness(1.2);
+            }
+            94% { 
+                transform: translate(1px, 0);
+                filter: brightness(0.8);
+            }
+            95% { 
+                transform: translate(0);
+                filter: brightness(1);
+            }
+        }
+        
+        #about-btn:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 20px #0f0;
+            animation: none;
+        }
+        
+        #about-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            animation: fadeIn 0.3s;
+        }
+        
+        #about-modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        #about-content {
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #0f0;
+            padding: 30px;
+            max-width: 500px;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            position: relative;
+            animation: contentSlide 0.3s;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+        }
+        
+        @keyframes contentSlide {
+            from { 
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to { 
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        #close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #close-btn:hover {
+            color: #fff;
+            text-shadow: 0 0 10px #0f0;
+        }
+        
+        #about-content h2 {
+            margin: 0 0 20px 0;
+            font-size: 24px;
+            letter-spacing: 3px;
+            animation: textGlitch 5s infinite;
+        }
+        
+        @keyframes textGlitch {
+            0%, 100% { text-shadow: none; }
+            95% { text-shadow: -2px 0 #f0f, 2px 0 #0ff; }
+        }
+        
+        #about-content p {
+            margin: 15px 0;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        
+        .glitch-line {
+            height: 1px;
+            background: #0f0;
+            margin: 20px 0;
+            animation: lineGlitch 2s infinite;
+        }
+        
+        @keyframes lineGlitch {
+            0%, 100% { transform: scaleX(1); opacity: 1; }
+            50% { transform: scaleX(0.95); opacity: 0.7; }
+        }
+        
+        .credits {
+            margin-top: 20px;
+            opacity: 0.9;
+        }
+        
+        .highlight {
+            color: #0ff;
+            text-shadow: 0 0 5px #0ff;
+        }
+        
+        #controls {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+        
+        button {
+            background: rgba(0, 0, 0, 0.8);
+            color: #0f0;
+            border: 2px solid #0f0;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 20px #0f0;
+        }
+        
+        #info {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            text-align: center;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="hydra-canvas"></canvas>
+    
+    <button id="about-btn" onclick="toggleAbout()">?</button>
+    
+    <div id="controls">
+        <button onclick="randomImage()">⟲ IMAGEM</button>
+        <button onclick="randomParams()">◈ PARÂMETROS</button>
+    </div>
+    
+    <div id="info">
+        Arquivo Instável – Ato #2 – Sobrecarga Compulsiva
+    </div>
+    
+    <div id="about-modal" onclick="closeAbout(event)">
+        <div id="about-content">
+            <span id="close-btn" onclick="closeAbout(event)">&times;</span>
+            <h2>ARQUIVO_INSTÁVEL</h2>
+            <div class="glitch-line"></div>
+            <p>
+                Uma ferramenta de sabotagem estética contra a tirania das imagens lisas. 
+                Desestabilização programada. Ruído como resistência. 
+                Cada imagem é corrompida de forma única e irrepetível.
+            </p>
+            <p>
+                <strong>Ato #2</strong> – Sobrecarga Compulsiva<br>
+                Parte de uma série de experimentos em falha controlada.
+            </p>
+            <div class="glitch-line"></div>
+            <p class="credits">
+                fotos: <span class="highlight">karen caetano</span><br>
+                contato: <span class="highlight">caetano.karen@gmail.com</span>
+            </p>
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/hydra-synth"></script>
+    <script>
+        // Inicializa o Hydra
+        let hydra;
+        
+        // Array de imagens autorais da Karen
+        const imagens = [
+            "https://i.imgur.com/DZkCWrR.jpeg",
+            "https://i.imgur.com/yJWty47.jpeg",
+            "https://i.imgur.com/FJnl30q.jpeg",
+            "https://i.imgur.com/3tFw4tq.jpeg",
+            "https://i.imgur.com/hYf5GcF.jpeg",
+            "https://i.imgur.com/ggA8SYf.jpeg",
+            "https://i.imgur.com/AyZrKIk.jpeg",
+            "https://i.imgur.com/DmuLSV3.jpeg",
+            "https://i.imgur.com/DufJc18.jpeg",
+            "https://i.imgur.com/GaWQzyp.jpeg",
+            "https://i.imgur.com/XoUkvfj.jpeg"
+        ];
+        
+        // Parâmetros atuais
+        let params = {
+            oscFreq: 5,
+            oscSpeed: 0.1,
+            oscAmount: 0.5,
+            modAmount: 0.5,
+            colorSpeed: 0.5,
+            colorIntensity: 0.2,
+            rotateSpeed: 0.02,
+            scaleAmount: 1.11,
+            blendAmount: 0.9
+        };
+        
+        // Função para mostrar/esconder o sobre
+        function toggleAbout() {
+            const modal = document.getElementById('about-modal');
+            modal.classList.toggle('show');
+        }
+        
+        // Função para fechar o modal
+        function closeAbout(event) {
+            // Fecha se clicar no X, no fundo escuro ou pressionar ESC
+            if (event.target.id === 'about-modal' || event.target.id === 'close-btn') {
+                document.getElementById('about-modal').classList.remove('show');
+            }
+        }
+        
+        // Função para randomizar imagem
+        function randomImage() {
+            const img = imagens[Math.floor(Math.random() * imagens.length)];
+            s0.initImage(img);
+            applyEffect();
+            
+            // Feedback visual
+            document.querySelector('button').style.boxShadow = '0 0 30px #0f0';
+            setTimeout(() => {
+                document.querySelector('button').style.boxShadow = '';
+            }, 300);
+        }
+        
+        // Função para randomizar parâmetros
+        function randomParams() {
+            params = {
+                oscFreq: Math.random() * 20 + 1,        // 1-21
+                oscSpeed: Math.random() * 0.5,          // 0-0.5
+                oscAmount: Math.random() * 2,           // 0-2
+                modAmount: Math.random() * 1,           // 0-1
+                colorSpeed: Math.random() * 2,          // 0-2
+                colorIntensity: Math.random() * 0.5,    // 0-0.5
+                rotateSpeed: Math.random() * 0.1 - 0.05,// -0.05 to 0.05
+                scaleAmount: Math.random() * 0.5 + 0.8, // 0.8-1.3
+                blendAmount: Math.random() * 0.5 + 0.5  // 0.5-1
+            };
+            applyEffect();
+            
+            // Feedback visual
+            document.querySelectorAll('button')[1].style.boxShadow = '0 0 30px #0f0';
+            setTimeout(() => {
+                document.querySelectorAll('button')[1].style.boxShadow = '';
+            }, 300);
+        }
+        
+        // Função para aplicar o efeito com os parâmetros atuais
+        function applyEffect() {
+            src(s0)
+                .modulate(
+                    osc(params.oscFreq, params.oscSpeed, params.oscAmount), 
+                    params.modAmount
+                )
+                .color(
+                    () => Math.sin(time * params.colorSpeed) * params.colorIntensity + 1,
+                    () => Math.sin(time * params.colorSpeed + 1) * params.colorIntensity + 1,
+                    () => Math.sin(time * params.colorSpeed + 2) * params.colorIntensity + 1
+                )
+                .rotate(params.rotateSpeed)
+                .scale(params.scaleAmount)
+                .blend(o0, params.blendAmount)
+                .out(o0);
+        }
+        
+        // Inicialização
+        window.addEventListener('load', () => {
+            // Cria instância do Hydra
+            hydra = new Hydra({
+                canvas: document.getElementById("hydra-canvas"),
+                detectAudio: false,
+                enableStreamCapture: false,
+                makeGlobal: true
+            });
+            
+            // Aguarda um pouco e inicializa
+            setTimeout(() => {
+                // Carrega primeira imagem aleatória
+                const img = imagens[Math.floor(Math.random() * imagens.length)];
+                s0.initImage(img);
+                
+                // Cria fundo preventivo
+                osc(1, 0.1, 0.5).out(o1);
+                
+                // Aplica efeito inicial
+                applyEffect();
+                
+                // Renderiza
+                render(o0);
+            }, 500);
+        });
+        
+        // Atalhos de teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'i' || e.key === 'I') {
+                randomImage();
+            } else if (e.key === 'p' || e.key === 'P') {
+                randomParams();
+            } else if (e.key === 'Escape') {
+                document.getElementById('about-modal').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
